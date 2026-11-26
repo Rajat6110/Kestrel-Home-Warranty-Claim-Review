@@ -1,0 +1,21 @@
+# Operations Policy §10: Raw customer & operational data must NOT be uploaded to public repositories.
+data/
+*.raw.csv
+train.csv
+test_unlabelled.csv
+partners.csv
+products.csv
+sample_submission.csv
+ops-policy.pdf
+email-thread.txt
+
+# Do NOT ignore predictions.csv (explicitly required at repo root)
+!predictions.csv
+
+# Python artifacts
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.DS_Store

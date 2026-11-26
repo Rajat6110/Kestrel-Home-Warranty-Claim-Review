@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kestrel Home — Warranty Claim Triage Desk</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #475569;
+      --teal: #0f766e;
+      --red: #b91c1c;
+      --amber: #b45309;
+      --green: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.45;
+    }
+    header {
+      background: #0f172a; color: #fff; padding: 16px 28px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    header span { font-size: 12px; color: #94a3b8; }
+    .container {
+      max-width: 1120px; margin: 24px auto; padding: 0 20px;
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px;
+    }
+    @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    h2 { margin: 0 0 12px 0; font-size: 15px; color: #0f172a; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .presets button {
+      background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;
+      padding: 6px 11px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600;
+    }
+    .presets button:hover { background: #e2e8f0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+    input, select {
+      width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 13px; color: var(--ink); background: #fff;
+    }
+    .submit-btn {
+      margin-top: 14px; width: 100%; background: var(--teal); color: #fff; border: none;
+      padding: 11px; border-radius: 7px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .submit-btn:hover { background: #115e59; }
+    .badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.03em;
+    }
+    .badge-hold { background: #fee2e2; color: var(--red); }
+    .badge-approve { background: #dcfce7; color: var(--green); }
+    .metrics {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0;
+    }
+    .metric-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+    }
+    .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-val { font-size: 22px; font-weight: 800; margin-top: 2px; }
+    .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0 14px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; }
+    ul.reasons { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+    ul.reasons li { margin-bottom: 7px; }
+    .next-step {
+      margin-top: 14px; padding: 12px; border-radius: 8px; background: #f0fdfa;
+      border-left: 4px solid var(--teal); font-size: 13px;
+    }
+    .muted-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Kestrel Home — Warranty Claim Triage Desk</h1>
+      <span>Pre-payout fraud risk scoring &bull; 40-claim/month desk cap &bull; ₹380 goodwill breakeven</span>
+    </div>
+    <span id="health-pill">Checking service…</span>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>1. Submit Claim for Triage</h2>
+      <div class="presets">
+        <button type="button" onclick="loadPreset('high')">Sample: ₹1,995 Structuring (High Risk)</button>
+        <button type="button" onclick="loadPreset('cold')">Sample: New Outlet Velocity Spike</button>
+        <button type="button" onclick="loadPreset('low')">Sample: Routine Genuine Claim</button>
+      </div>
+      <form id="claim-form" onsubmit="scoreClaim(event)">
+        <div class="grid">
+          <div><label>Claim ID</label><input id="claim_id" value="WC712001" /></div>
+          <div><label>Submitted At (IST)</label><input id="submitted_at" value="2026-07-18 14:20" /></div>
+          <div><label>Partner ID</label><input id="partner_id" value="SP3160" /></div>
+          <div><label>Partner Onboarded</label><input id="partner_onboarded_date" value="2025-12-27" /></div>
+          <div>
+            <label>Partner Type</label>
+            <select id="partner_type">
+              <option value="authorised_service_centre">Authorised Service Centre</option>
+              <option value="franchise">Franchise</option>
+              <option value="freelance_technician">Freelance Technician</option>
+            </select>
+          </div>
+          <div><label>SKU</label><input id="sku" value="KH-AF-03" /></div>
+          <div><label>Claim Amount (₹)</label><input id="claim_amount_inr" type="number" step="1" value="1995" /></div>
+          <div><label>Product MRP (₹)</label><input id="list_price_inr" type="number" step="1" value="8773" /></div>
+          <div><label>Product Serial</label><input id="product_serial" value="KH-504785631" /></div>
+          <div><label>Days Since Purchase</label><input id="days_since_purchase" type="number" value="95" /></div>
+          <div>
+            <label>Photo Attached</label>
+            <select id="photo_attached"><option value="N">No (N)</option><option value="Y">Yes (Y)</option></select>
+          </div>
+          <div>
+            <label>Partner Inspected</label>
+            <select id="partner_inspected"><option value="N">No (N)</option><option value="Y">Yes (Y)</option></select>
+          </div>
+          <div><label>Customer Prior Claims</label><input id="customer_prior_claims" type="number" value="1" /></div>
+          <div><label>Fault Description</label><input id="claim_description" value="motor not running" /></div>
+          <div><label>Partner Post-May Frauds</label><input id="partner_postmay_frauds" type="number" value="4" /></div>
+          <div><label>Partner Post-May Labelled</label><input id="partner_postmay_known" type="number" value="10" /></div>
+          <div><label>Partner 60d Claims</label><input id="partner_60d_claims" type="number" value="11" /></div>
+          <div><label>Partner 60d &lt;₹2k Claims</label><input id="partner_60d_under2k_claims" type="number" value="10" /></div>
+        </div>
+        <button class="submit-btn" type="submit">Score Claim &rarr;</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>2. Triage Decision &amp; Reasons</h2>
+      <div id="result-area">
+        <p class="muted-note">Click <strong>Score Claim</strong> or pick a sample above to call <code>POST /predict</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      high: {
+        claim_id: "WC712001", submitted_at: "2026-07-18 14:20", partner_id: "SP3160",
+        partner_onboarded_date: "2025-12-27", partner_type: "authorised_service_centre",
+        sku: "KH-AF-03", claim_amount_inr: 1995, list_price_inr: 8773,
+        product_serial: "KH-504785631", days_since_purchase: 95, photo_attached: "N",
+        partner_inspected: "N", customer_prior_claims: 1, claim_description: "motor not running",
+        partner_postmay_frauds: 4, partner_postmay_known: 10, partner_60d_claims: 11, partner_60d_under2k_claims: 10
+      },
+      cold: {
+        claim_id: "WC712884", submitted_at: "2026-08-19 02:15", partner_id: "SP3307",
+        partner_onboarded_date: "2026-06-29", partner_type: "franchise",
+        sku: "KH-IC-02", claim_amount_inr: 1995, list_price_inr: 4299,
+        product_serial: "KH-881209441", days_since_purchase: 48, photo_attached: "N",
+        partner_inspected: "N", customer_prior_claims: 0, claim_description: "display not working",
+        partner_postmay_frauds: 0, partner_postmay_known: 0, partner_60d_claims: 9, partner_60d_under2k_claims: 9
+      },
+      low: {
+        claim_id: "WC713102", submitted_at: "2026-08-22 11:10", partner_id: "SP3033",
+        partner_onboarded_date: "2023-08-18", partner_type: "authorised_service_centre",
+        sku: "KH-MG-02", claim_amount_inr: 840, list_price_inr: 4599,
+        product_serial: "KH449012883", days_since_purchase: 210, photo_attached: "Y",
+        partner_inspected: "N", customer_prior_claims: 0, claim_description: "blade jammed",
+        partner_postmay_frauds: 0, partner_postmay_known: 6, partner_60d_claims: 3, partner_60d_under2k_claims: 2
+      }
+    };
+
+    function loadPreset(key) {
+      const p = PRESETS[key];
+      Object.entries(p).forEach(([k, v]) => {
+        const el = document.getElementById(k);
+        if (el) el.value = v;
+      });
+      scoreClaim(new Event("submit"));
+    }
+
+    async function scoreClaim(e) {
+      e.preventDefault();
+      const fields = [
+        "claim_id","submitted_at","partner_id","partner_onboarded_date","partner_type",
+        "sku","claim_amount_inr","list_price_inr","product_serial","days_since_purchase",
+        "photo_attached","partner_inspected","customer_prior_claims","claim_description",
+        "partner_postmay_frauds","partner_postmay_known","partner_60d_claims","partner_60d_under2k_claims"
+      ];
+      const payload = {};
+      fields.forEach(f => {
+        const el = document.getElementById(f);
+        payload[f] = el.type === "number" ? Number(el.value) : el.value;
+      });
+      payload.partner_prior_claims_known = payload.partner_postmay_known;
+      payload.partner_prior_frauds = payload.partner_postmay_frauds;
+      payload.partner_60d_1995_claims = payload.claim_amount_inr === 1995 ? 2 : 0;
+
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const isHold = data.triage_action === "HOLD_FOR_REVIEW";
+      const pct = (data.fraud_probability * 100).toFixed(1);
+      const barColor = data.risk_band === "HIGH" ? "#b91c1c" : (data.risk_band === "MEDIUM" ? "#d97706" : "#15803d");
+      const evSign = data.expected_net_savings_inr >= 0 ? "+" : "";
+
+      document.getElementById("result-area").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="badge ${isHold ? "badge-hold" : "badge-approve"}">${data.triage_action.replaceAll("_", " ")}</span>
+          <span style="font-size:12px;color:#475569;">Claim <strong>${data.claim_id}</strong> &bull; Risk: <strong>${data.risk_band}</strong></span>
+        </div>
+        <div class="metrics">
+          <div class="metric-box">
+            <div class="metric-label">Fraud Probability</div>
+            <div class="metric-val" style="color:${barColor}">${pct}%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Expected Net Impact</div>
+            <div class="metric-val" style="color:${data.expected_net_savings_inr >= 0 ? "#0f766e" : "#475569"}">${evSign}₹${Math.round(data.expected_net_savings_inr).toLocaleString("en-IN")}</div>
+          </div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, pct)}%;background:${barColor}"></div></div>
+        <div style="font-size:12px;color:#475569;margin-bottom:10px;">
+          Break-even hold probability for this claim: <strong>${(data.break_even_probability * 100).toFixed(1)}%</strong> &bull; Normalized Serial: <code>${data.normalized_serial}</code>
+        </div>
+        <h3 style="margin:10px 0 4px;font-size:13px;">Reasons for Kestrel Reviewer</h3>
+        <ul class="reasons">${data.reasons.map(r => `<li>${r}</li>`).join("")}</ul>
+        <div class="next-step"><strong>Recommended Next Step:</strong> ${data.recommended_next_step}</div>
+      `;
+    }
+
+    fetch("/health").then(r => r.json()).then(d => {
+      document.getElementById("health-pill").textContent = `Online • v${d.model_version} • Local (₹0 API cost)`;
+    }).catch(() => {
+      document.getElementById("health-pill").textContent = "Service offline";
+    });
+  </script>
+</body>
+</html>
