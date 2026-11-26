@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Kestrel Home — Warranty Claim Fraud Triage Services
 
 Pre-payout warranty fraud scoring, rupee-value triage, and investigator reason codes for Kestrel Home Appliances (Pune).
@@ -67,3 +68,7 @@ PYTHONPATH=. python3 tests/test_service.py
 ## Operations Policy §10 — Data Handling Compliance
 
 Per **Kestrel Operations Policy v4.1 §10**, raw customer and operational datasets (`train.csv`, `test_unlabelled.csv`, `partners.csv`, `products.csv`, `ops-policy.pdf`, `email-thread.txt`) are **excluded from this public repository** via `.gitignore`. Only `predictions.csv` (anonymous `claim_id, score` pairs, explicitly required at repo root) and aggregated model parameters (`model/model_artifact.json`) are committed.
+=======
+# Kestrel-Home-Warranty-Claim-Review
+Kestrel Home Appliances, a Pune company selling air fryers, mixer-grinders, water purifiers, robot vacuums, cooktops, fans and heaters direct to consumers online and through about 380 service-partner outlets. Kestrel sells a 12-month standard warranty (24 months on some lines) and an optional Kestrel Shield plan.
+>>>>>>> 50be9a5986915ed021efe0a8de6893a4a0ff0141
