@@ -1,4 +1,4 @@
-# Kestrel Home — Warranty Claim Fraud Triage Service
+# Kestrel Home — Warranty Claim Fraud Triage Services
 
 Pre-payout warranty fraud scoring, rupee-value triage, and investigator reason codes for Kestrel Home Appliances (Pune).
 
